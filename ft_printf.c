@@ -1,68 +1,62 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ft_printf.c                                        :+:      :+:    :+:   */
+/*   test.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: mdaakour <mdaakour@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/10/31 14:39:48 by mdaakour          #+#    #+#             */
-/*   Updated: 2025/11/03 15:06:56 by mdaakour         ###   ########.fr       */
+/*   Created: 2025/11/10 09:10:07 by mdaakour          #+#    #+#             */
+/*   Updated: 2025/11/10 09:16:32 by mdaakour         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+#include <stdarg.h>
+#include <unistd.h>
 #include "ft_printf.h"
 
-int	handling_format(const char *str, int i, va_list args)
+int	ft_formats(char c, va_list args)
 {
-	int		length;
-	char	c;
-
-	length = 0;
-	if (str[i] == 'c')
-	{
-		c = va_arg(args, int);
-		length += write(1, &c, 1);
-	}
-	else if (str[i] == 's')
-		length += process_string(va_arg(args, char *));
-	else if (str[i] == 'p')
-		length += print_pointer(va_arg(args, unsigned long int));
-	else if (str[i] == 'd' || str[i] == 'i')
-		length += process_decimal(va_arg(args, int));
-	else if (str[i] == 'u')
-		length += process_unsigned_decimal(va_arg(args, unsigned int));
-	else if (str[i] == 'x')
-		length += process_hex(va_arg(args, unsigned int), 0);
-	else if (str[i] == 'X')
-		length += process_hex(va_arg(args, unsigned int), 1);
-	else if (str[i] == '%')
-		length += write(1, "%", 1);
-	return (length);
+	if (c == 'c')
+		return (ft_putchar(va_arg(args, int)));
+	else if (c == 's')
+		return (ft_putstr(va_arg(args, char *)));
+	else if (c == 'p')
+		return (ft_putptr(va_arg(args, void *)));
+	else if (c == 'd' || c == 'i')
+		return (ft_putnbr((long)va_arg(args, int)));
+	else if (c == 'u')
+		return (ft_putunbr(va_arg(args, unsigned int)));
+	else if (c == 'x')
+		return (ft_puthex(va_arg(args, unsigned int), 0));
+	else if (c == 'X')
+		return (ft_puthex(va_arg(args, unsigned int), 1));
+	else if (c == '%')
+		return (write(1, "%", 1));
+	return (write(1, &c, 1));
 }
 
 int	ft_printf(const char *str, ...)
 {
 	va_list	args;
 	int		i;
-	int		length;
+	int		len;
 
-	i = 0;
-	length = 0;
 	va_start(args, str);
+	i = 0;
+	len = 0;
 	while (str[i])
 	{
 		if (str[i] == '%')
 		{
 			i++;
-			length += handling_format(str, i, args);
+			if (!str[i])
+				break ;
+			len += ft_formats(str[i], args);
 		}
 		else
-		{
-			length++;
-			write(1, &str[i], 1);
-		}
+			len += write(1, &str[i], 1);
 		i++;
 	}
 	va_end(args);
-	return (length);
+	return (len);
 }

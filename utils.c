@@ -5,73 +5,58 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: mdaakour <mdaakour@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/10/31 14:41:44 by mdaakour          #+#    #+#             */
-/*   Updated: 2025/11/03 15:20:30 by mdaakour         ###   ########.fr       */
+/*   Created: 2025/11/10 09:10:02 by mdaakour          #+#    #+#             */
+/*   Updated: 2025/11/11 09:38:00 by mdaakour         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "Libft/libft.h"
+#include "ft_printf.h"
 
-int	process_decimal(int n)
+int	ft_puthex(unsigned long n, int upper)
 {
-	long			new;
-	int				length;
+	int		len;
+	char	c;
 
-	new = (long)n;
-	length = 0;
-	if (new < 0)
-	{
-		length += write(1, "-", 1);
-		new = -new;
-	}
-	if (new / 10)
-	{
-		length += process_decimal(new / 10);
-	}
-	new = new % 10 + '0';
-	length += write(1, &new, 1);
-	return (length);
-}
-
-// write function return ssize_t (int)
-int	process_string(char *c)
-{
-	if (!c)
-		return (write(1, "(null)", 6));
-	return (write(1, c, ft_strlen(c)));
-}
-
-int	process_hex(unsigned int n, int flag)
-{
-	int				length;
-	unsigned int	digit;
-	char			*hex_base;
-
-	length = 0;
-	if (flag == 0)
-	{
-		hex_base = "0123456789abcdef";
-	}
-	else
-	{
-		hex_base = "0123456789ABCDEF";
-	}
+	len = 0;
 	if (n >= 16)
-		length += process_hex(n / 16, flag);
-	digit = n % 16;
-	length += write(1, &hex_base[digit], 1);
-	return (length);
+		len += ft_puthex(n / 16, upper);
+	if (upper)
+		c = "0123456789ABCDEF"[n % 16];
+	else
+		c = "0123456789abcdef"[n % 16];
+	len += write(1, &c, 1);
+	return (len);
 }
 
-int	process_unsigned_decimal(unsigned int n)
+int	ft_putptr(void *ptr)
 {
-	int		length;
-	char	digit;
+	unsigned long	addr;
+	int				len;
 
-	length = 0;
-	if (n / 10)
-		length += process_unsigned_decimal(n / 10);
-	digit = (n % 10) + '0';
-	length += write(1, &digit, 1);
-	return (length);
+	if (!ptr)
+		return (write(1, "(nil)", 5));
+	addr = (unsigned long)ptr;
+	len = write(1, "0x", 2);
+	len += ft_puthex(addr, 0);
+	return (len);
+}
+
+int	ft_putnbr(long n)
+{
+	int		len;
+	char	c;
+
+	len = 0;
+	if (n == -2147483648)
+		return (write(1, "-2147483648", 11));
+	if (n < 0)
+	{
+		len += write(1, "-", 1);
+		n = -n;
+	}
+	if (n >= 10)
+		len += ft_putnbr(n / 10);
+	c = (n % 10) + '0';
+	len += write(1, &c, 1);
+	return (len);
 }
